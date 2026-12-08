@@ -1,0 +1,32 @@
+[project]
+name = "fyp-prelim"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [{ name = "Jun Wei", email = "junweilee72@gmail.com" }]
+requires-python = ">=3.11.15"
+dependencies = [
+    "cupy-cuda12x>=14.2.0",
+    "matplotlib>=3.11.1",
+    "numba>=0.67.0",
+    "numpy>=2.4.6",
+    "optuna>=5.0.0",
+    "scikit-learn>=1.9.1",
+    "torch>=2.6.0",
+    "xgboost-cu12>=3.2.0",
+]
+
+[project.scripts]
+fyp-prelim = "fyp_prelim:main"
+
+[build-system]
+requires = ["uv_build>=0.12.3,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-gpu" }]
+
+[[tool.uv.index]]
+name = "pytorch-gpu"
+url = "https://download.pytorch.org/whl/cu124"
+explicit = true
