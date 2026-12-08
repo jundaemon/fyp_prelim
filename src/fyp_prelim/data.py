@@ -41,8 +41,8 @@ label REAL NOT NULL
                 (
                     efficiency_1,
                     efficiency_2,
-                    channels.to_bytes(),
-                    histogram.to_bytes(),
+                    channels.tobytes(),
+                    histogram.tobytes(),
                     label,
                 )
             )

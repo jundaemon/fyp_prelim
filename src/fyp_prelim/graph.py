@@ -19,3 +19,4 @@ def save_histogram(
     plt.ylabel("counts")
     plt.legend()
     plt.savefig(f"graphs/{'noiseless' if noiseless else 'noisy'}_histogram_{count}.png")
+    plt.close("all")

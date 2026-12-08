@@ -46,9 +46,7 @@ class Generator:
     def incorporate_noise(
         self, detection_times_ns: NDArray[np.float64]
     ) -> NDArray[np.float64]:
-        background_photon_count = np.floor(
-            len(detection_times_ns) * self.background_ratio, dtype=int
-        )
+        background_photon_count = int(len(detection_times_ns) * self.background_ratio)
         background_times_ns = self.rng.uniform(
             detection_times_ns[0], detection_times_ns[-1], background_photon_count
         ).astype(np.float64)
