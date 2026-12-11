@@ -1,4 +1,5 @@
 import sqlite3
+from pathlib import Path
 
 import numpy as np
 import torch
@@ -11,6 +12,10 @@ from fyp_prelim import BATCH_SIZE, BINS, CHANNELS, INPUTS_SEQUENCE_LEN, TOTAL_SA
 
 class Querier:
     def __init__(self, name: str) -> None:
+        self.name = name
+        if Path(name).is_file():
+            return
+
         schema = """
 CREATE TABLE samples (
 eff_1 REAL NOT NULL,
@@ -25,8 +30,6 @@ label REAL NOT NULL
         cursor.execute(schema)
         connection.commit()
         connection.close()
-
-        self.name = name
 
     def store_samples(
         self,

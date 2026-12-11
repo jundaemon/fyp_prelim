@@ -18,9 +18,9 @@ if __name__ == "__main__":
     model = Model(
         modules=modules,
         loss_fn=MSELoss(),
-        optimizer=AdamW(params=modules.parameters(), lr=0, weight_decay=0),
+        optimizer=AdamW(params=modules.parameters(), lr=0.00665, weight_decay=6.59e-5),
         eval_metric=mae,
-        epochs=0,
+        epochs=80,
     )
     train_mae, valid_mae = model.train(
         train_loader=train_loader, valid_loader=valid_loader
@@ -28,4 +28,5 @@ if __name__ == "__main__":
 
     save_results(train=train_mae, valid=valid_mae, metric="mae", path="graphs/cnn.png")
     print(f"\ntest mae = {model.evaluate(X_test, y_test)}\n")
+    # test mae = 0.016667073592543602
     model.save_model(path="weights/cnn.pth")

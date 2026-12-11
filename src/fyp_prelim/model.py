@@ -96,8 +96,8 @@ class Model:
                 valid_metrics[i] = curr_valid
 
                 print(f"\n====epoch {i + 1}====")
-                print(f"train MAE: {curr_train}")
-                print(f"valid MAE: {curr_valid}\n")
+                print(f"train mae: {curr_train}")
+                print(f"valid mae: {curr_valid}\n")
 
                 if tuning:
                     assert isinstance(trial, Trial)

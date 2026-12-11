@@ -69,3 +69,8 @@ if __name__ == "__main__":
     print(f"best weight_decay = {study.best_params['weight_decay']}")
     print(f"best epochs = {study.best_params['epochs']}")
     print(f"lowest mae = {study.best_value}\n")
+    # ====study results====
+    # best lr = 0.006650654231846552
+    # best weight_decay = 6.59178074013922e-05
+    # best epochs = 81
+    # lowest mae = 0.016453059390187263
