@@ -121,12 +121,12 @@ if __name__ == "__main__":
     print(f"histograms.shape = {histograms.shape}")
     print(f"sequences.shape = {sequences.shape}\n")
     # ====final stats=====
-    # mean label = 0.362235963344574
-    # max label = 0.5184231400489807
-    # min label = 0.0185793936252594
+    # mean label = 0.3621779680252075
+    # max label = 0.5095476508140564
+    # min label = 0.017465583980083466
     # labels.shape = (10000,)
     # histograms.shape = (10000, 500)
-    # sequences.shape = (10000, 2, 1000)
+    # sequences.shape = (10000, 2, 3000)
 
     querier = Querier("samples.db")
     querier.store_samples(
