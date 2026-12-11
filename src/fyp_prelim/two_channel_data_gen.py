@@ -11,6 +11,7 @@ from fyp_prelim import (
     LABELS_SEQUENCE_LEN,
     LIFETIME_NS,
     PULSE_PERIOD_NS,
+    SEED,
     TOTAL_SAMPLES,
     WINDOW_SIZE,
 )
@@ -19,7 +20,7 @@ from fyp_prelim.graph import save_histogram
 from fyp_prelim.simulation import Generator, TwoChannelCalculator
 
 if __name__ == "__main__":
-    rng = np.random.default_rng(1)
+    rng = np.random.default_rng(SEED)
 
     sequences = np.empty(
         (TOTAL_SAMPLES, CHANNELS, INPUTS_SEQUENCE_LEN), dtype=np.float32
@@ -105,21 +106,21 @@ if __name__ == "__main__":
             save_histogram(histogram=input_histogram, edges=input_edges, efficiency_1=efficiency_1, efficiency_2=efficiency_2, noiseless=False, count=i)
         # fmt: on
 
-        print(f"\n====Set {i}====")
+        print(f"\n====set {i}====")
         print(f"efficiency_1 = {efficiency_1}")
         print(f"efficiency_2 = {efficiency_2}")
         print(f"label = {label}")
         print(f"histogram.shape = {input_histogram.shape}")
         print(f"channels.shape = {input_dual_channels.shape}\n")
 
-    print("\n====Final stats=====")
+    print("\n====final stats=====")
     print(f"mean label = {labels.mean()}")
     print(f"max label = {labels.max()}")
     print(f"min label = {labels.min()}")
     print(f"labels.shape = {labels.shape}")
     print(f"histograms.shape = {histograms.shape}")
     print(f"sequences.shape = {sequences.shape}\n")
-    # ====Final stats=====
+    # ====final stats=====
     # mean label = 0.362235963344574
     # max label = 0.5184231400489807
     # min label = 0.0185793936252594

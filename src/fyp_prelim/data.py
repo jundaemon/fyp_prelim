@@ -1,9 +1,12 @@
 import sqlite3
 
 import numpy as np
+import torch
 from numpy.typing import NDArray
+from sklearn.model_selection import train_test_split
+from torch.utils.data import DataLoader, TensorDataset
 
-from fyp_prelim import BINS, CHANNELS, INPUTS_SEQUENCE_LEN, TOTAL_SAMPLES
+from fyp_prelim import BATCH_SIZE, BINS, CHANNELS, INPUTS_SEQUENCE_LEN, TOTAL_SAMPLES
 
 
 class Querier:
@@ -88,3 +91,99 @@ label REAL NOT NULL
         conn.close()
 
         return sequences, labels
+
+
+def train_valid_test_split(
+    X: NDArray[np.float32],
+    y: NDArray[np.float32],
+    valid_ratio: float = 0.1,
+    test_ratio: float = 0.1,
+) -> tuple[NDArray[np.float32], ...]:
+    valid_count = int(len(X) * valid_ratio)
+    test_count = int(len(X) * test_ratio)
+
+    X_temp, X_valid, y_temp, y_valid = train_test_split(
+        X, y, test_size=valid_count, shuffle=True, random_state=1
+    )
+    X_train, X_test, y_train, y_test = train_test_split(
+        X_temp, y_temp, test_size=test_count, shuffle=True, random_state=1
+    )
+
+    return X_train, X_valid, X_test, y_train, y_valid, y_test
+
+
+def hist_to_tensor(
+    X: NDArray[np.float32], y: NDArray[np.float32]
+) -> tuple[torch.Tensor, torch.Tensor]:
+    X_tensor = torch.from_numpy(X)
+    y_tensor = torch.from_numpy(y)
+    X_tensor = X_tensor.unsqueeze(1)
+
+    return X_tensor, y_tensor
+
+
+def seq_to_tensor(
+    X: NDArray[np.float32], y: NDArray[np.float32]
+) -> tuple[torch.Tensor, torch.Tensor]:
+    X = X.swapaxes(-1, -2)
+    X_tensor = torch.from_numpy(X).contiguous()
+    y_tensor = torch.from_numpy(y)
+
+    return X_tensor, y_tensor
+
+
+def create_loader(X_tensor: torch.Tensor, y_tensor: torch.Tensor) -> DataLoader:
+    return DataLoader(
+        dataset=TensorDataset(X_tensor, y_tensor),
+        batch_size=BATCH_SIZE,
+        shuffle=True,
+        pin_memory=True,
+    )
+
+
+def hist_pipeline(
+    X: NDArray[np.float32],
+    y: NDArray[np.float32],
+    valid_ratio: float = 0.1,
+    test_ratio: float = 0.1,
+) -> tuple[DataLoader, DataLoader, torch.Tensor, torch.Tensor]:
+    X_train, X_valid, X_test, y_train, y_valid, y_test = train_valid_test_split(
+        X=X, y=y, valid_ratio=valid_ratio, test_ratio=test_ratio
+    )
+
+    X_train_tensor, y_train_tensor = hist_to_tensor(X_train, y_train)
+    train_loader = create_loader(X_tensor=X_train_tensor, y_tensor=y_train_tensor)
+    X_valid_tensor, y_valid_tensor = hist_to_tensor(X_valid, y_valid)
+    valid_loader = create_loader(X_tensor=X_valid_tensor, y_tensor=y_valid_tensor)
+    X_test_tensor, y_test_tensor = hist_to_tensor(X_test, y_test)
+
+    return train_loader, valid_loader, X_test_tensor, y_test_tensor
+
+
+def seq_pipeline(
+    X: NDArray[np.float32],
+    y: NDArray[np.float32],
+    valid_ratio: float = 0.1,
+    test_ratio: float = 0.1,
+    scale: bool = False,
+) -> tuple[DataLoader, DataLoader, torch.Tensor, torch.Tensor]:
+    X_train, X_valid, X_test, y_train, y_valid, y_test = train_valid_test_split(
+        X=X, y=y, valid_ratio=valid_ratio, test_ratio=test_ratio
+    )
+
+    X_train_tensor, y_train_tensor = seq_to_tensor(X_train, y_train)
+    X_valid_tensor, y_valid_tensor = seq_to_tensor(X_valid, y_valid)
+    X_test_tensor, y_test_tensor = seq_to_tensor(X_test, y_test)
+    if scale:
+        X_train_tensor = torch.log1p(X_train_tensor)
+        X_valid_tensor = torch.log1p(X_valid_tensor)
+        X_test_tensor = torch.log1p(X_test_tensor)
+
+    train_loader = create_loader(X_tensor=X_train_tensor, y_tensor=y_train_tensor)
+    valid_loader = create_loader(X_tensor=X_valid_tensor, y_tensor=y_valid_tensor)
+
+    return train_loader, valid_loader, X_test_tensor, y_test_tensor
+
+
+def mae(predicted: torch.Tensor, actual: torch.Tensor) -> float:
+    return (actual - predicted).abs().mean().item()
